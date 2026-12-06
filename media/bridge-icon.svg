@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="DSH Bridge">
+  <!-- 左右两个节点 + 中间的桥连（单一 currentColor，适配深浅色 Activity Bar）。 -->
+  <circle cx="5" cy="12" r="2.25" fill="currentColor" stroke="none" />
+  <circle cx="19" cy="12" r="2.25" fill="currentColor" stroke="none" />
+  <path d="M7.4 12h9.2" />
+  <path d="M9.6 12c0-2.4 1.2-4.2 2.4-4.2s2.4 1.8 2.4 4.2" />
+  <path d="M9.6 12c0 2.4 1.2 4.2 2.4 4.2s2.4-1.8 2.4-4.2" />
+</svg>

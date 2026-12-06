@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build & VSIX packaging artifacts
+dist/
+*.vsix
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.bak-*
+
+# DSH & IDE bridge local runtime state
+.dsh-context/
+.dsh-ops/
+.agents/ide-bridge/

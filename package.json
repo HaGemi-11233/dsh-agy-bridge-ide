@@ -1,0 +1,139 @@
+{
+  "name": "dsh-agy-bridge-ide",
+  "displayName": "DSH ⇄ AGY Bridge IDE",
+  "description": "在 VS Code / Antigravity IDE 里把报错交给后台 DeepSeek 修（0 AGY 额度），右侧继续用 Antigravity 对话；附会话账单、换仓快照与抖动雷达。",
+  "version": "0.2.1",
+  "publisher": "dsh-agy-bridge",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "dsh",
+    "agy",
+    "antigravity",
+    "bridge",
+    "sessions",
+    "diagnostics"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "files": [
+    "dist/**",
+    "media/**",
+    "README.md",
+    "LICENSE"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dsh-agy-bridge",
+          "title": "DSH Bridge",
+          "icon": "media/bridge-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "dsh-agy-bridge": [
+        {
+          "type": "webview",
+          "id": "dshBridge.sessionsView",
+          "name": "DeepSeek 后台会话"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "dshBridge.openQuickActions",
+        "title": "打开快捷菜单",
+        "category": "DSH Bridge"
+      },
+      {
+        "command": "dshBridge.fixDiagnosticsWithDsh",
+        "title": "让 DeepSeek 修当前报错",
+        "category": "DSH Bridge"
+      },
+      {
+        "command": "dshBridge.handoffPureSnapshot",
+        "title": "复制精简交接摘要（开新对话）",
+        "category": "DSH Bridge"
+      },
+      {
+        "command": "dshBridge.exportSessionLedger",
+        "title": "导出本次消耗明细",
+        "category": "DSH Bridge"
+      },
+      {
+        "command": "dshBridge.openChangedFilesDiff",
+        "title": "查看 DeepSeek 的代码改动",
+        "category": "DSH Bridge"
+      },
+      {
+        "command": "dshBridge.initWorkspaceRules",
+        "title": "写入 DeepSeek 自动分工规则 (.agents/rules)",
+        "category": "DSH Bridge"
+      }
+    ],
+    "configuration": {
+      "title": "DSH ⇄ AGY Bridge",
+      "properties": {
+        "dshBridge.discoveryFile": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "桥的连接配置文件。文件含通信密钥，只在扩展进程内存里使用，不会进入 Webview。留空时依次读环境变量 `DSH_AGY_BRIDGE_FILE` 与 `~/.dsh/dsh-agy-bridge.json`。"
+        },
+        "dshBridge.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "把编辑器里的报错 / 警告同步成 .agents/ide-bridge/diagnostics.json，供后台 DeepSeek 零额度读取。"
+        },
+        "dshBridge.diagnostics.debounceMs": {
+          "type": "number",
+          "default": 1200,
+          "minimum": 300,
+          "maximum": 5000,
+          "description": "诊断同步的防抖时间（毫秒）。抖动久一点更稳，报错消失得也稍慢一点。"
+        },
+        "dshBridge.autoFix.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "自动分流：诊断里出现新的 Error 且防抖稳定、本机桥在线时，自动交给后台 DeepSeek 分诊修复（按错误指纹去重，30 秒冷却；桥离线时完全静默跳过，不弹任何提示）。报错横跨多个目录时按文件域自动分块并发派发（最多 3 块，各块 `ownedFiles` 互不重叠）。Trivial 直接修；Critical 会停手写 `.agents/ide-bridge/escalation.md` 升级摘要等你拍板，不瞎改。默认开启。"
+        },
+        "dshBridge.radar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "监测上下文膨胀、同一文件反复读写与缓存击穿，只在状态栏安静提示。"
+        },
+        "dshBridge.radar.enableToast": {
+          "type": "boolean",
+          "default": false,
+          "description": "雷达升级到预警 / 危急时是否弹通知气泡。默认关闭：状态栏提示即可，不打断心流。"
+        },
+        "dshBridge.radar.contextWarnTokens": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 1000,
+          "description": "上下文 Token 警戒线。超过后只在提示里说一句，不会把状态栏染黄。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "sync-ui": "node scripts/sync-ui-from-core.mjs",
+    "test": "node --test",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.1",
+    "esbuild": "^0.25.0"
+  }
+}
