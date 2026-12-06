@@ -2,7 +2,7 @@
   "name": "dsh-agy-bridge-ide",
   "displayName": "DSH ⇄ AGY Bridge IDE",
   "description": "在 VS Code / Antigravity IDE 里把报错交给后台 DeepSeek 修（0 AGY 额度），右侧继续用 Antigravity 对话；附会话账单、换仓快照与抖动雷达。",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "dsh-agy-bridge",
   "license": "MIT",
   "type": "module",

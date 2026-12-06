@@ -646,9 +646,15 @@ export class WebviewProvider {
       turns: (Array.isArray(parsed?.turns) ? parsed.turns : []).map((turn, index) => ({
         index: index + 1,
         stepIndex: typeof turn?.stepIndex === 'number' ? turn.stepIndex : index,
+        createdAt: safeText(turn?.createdAt),
         userText: safeText(turn?.prompt),
         finalText: '',
         prompt: safeText(turn?.prompt),
+        inputTokens: Number(turn?.inputTokens) || 0,
+        outputTokens: Number(turn?.outputTokens) || 0,
+        cacheReadTokens: Number(turn?.cacheReadTokens) || 0,
+        toolNames: Array.isArray(turn?.toolNames) ? turn.toolNames : [],
+        hasDshOffload: Boolean(turn?.hasDshOffload),
       })),
       items: buildItems(parsed).slice(-DEFAULT_MAX_STEPS),
     };

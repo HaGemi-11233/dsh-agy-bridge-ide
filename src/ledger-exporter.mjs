@@ -20,10 +20,17 @@ import path from 'node:path';
 /** 需要剥离的系统壳标签。 */
 export const SYSTEM_SHELL_TAGS = Object.freeze([
   'USER_REQUEST',
+  'SYSTEM_MESSAGE',
   'ADDITIONAL_METADATA',
   'USER_SETTINGS_CHANGE',
   'CONTEXT_SUMMARY',
+  'EPHEMERAL_MESSAGE',
 ]);
+
+const SYSTEM_MESSAGE_LEAD_RE =
+  /The following is a\s*<SYSTEM_MESSAGE>[\s\S]*?pay attention to\./gi;
+
+const DSH_OFFLOAD_TOOL_HINTS = ['dsh_create_session', 'dsh_exec', 'dsh_wait', 'dsh_send_message'];
 
 const READ_TOOL_KEYS = new Set([
   'read_file',
@@ -142,16 +149,18 @@ export function truncateUtf8(text, maxBytes) {
 /** 剥离系统壳，返回纯用户原文（纯机械删除，不做任何改写）。 */
 export function stripSystemShells(text) {
   let s = asText(text);
+  // 引导句先于标签删除：形如 The following is a <SYSTEM_MESSAGE> ... pay attention to.
+  s = s.replace(SYSTEM_MESSAGE_LEAD_RE, '');
   // 逐标签替换：USER_REQUEST 保留内部原文，其余系统壳整体丢弃
   for (const tag of SYSTEM_SHELL_TAGS) {
     const re = new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'gi');
     s = s.replace(re, tag === 'USER_REQUEST' ? '$1' : '');
   }
-  // 残留的孤立标签
+  // 残留的孤立/未闭合标签（大小写不敏感）
   for (const tag of SYSTEM_SHELL_TAGS) {
-    s = s.split(`<${tag}>`).join('').split(`</${tag}>`).join('');
+    s = s.replace(new RegExp(`<\\/?${tag}>`, 'gi'), '');
   }
-  return s.trim();
+  return s.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /* ------------------------------------------------------------------ *
@@ -534,14 +543,40 @@ export function parseTranscriptForLedger(rawJsonl, meta = {}) {
 
 function buildTurns(steps) {
   const turns = [];
+  const byTurn = new Map();
   for (const step of steps) {
-    if (!step.isUser) continue;
-    turns.push({
-      turn: step.turn,
-      stepIndex: step.stepIndex,
-      createdAt: step.createdAt,
-      prompt: step.content,
-    });
+    if (step.isUser) {
+      const entry = {
+        turn: step.turn,
+        stepIndex: step.stepIndex,
+        createdAt: step.createdAt,
+        prompt: step.content,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheReadTokens: 0,
+        toolNames: [],
+        hasDshOffload: false,
+      };
+      turns.push(entry);
+      byTurn.set(step.turn, entry);
+      continue;
+    }
+    const current = byTurn.get(step.turn);
+    if (!current) continue;
+    current.inputTokens += Number(step.inputTokens) || 0;
+    current.outputTokens += Number(step.outputTokens) || 0;
+    current.cacheReadTokens += Number(step.cacheReadTokens) || 0;
+    if (Array.isArray(step.toolCalls)) {
+      for (const call of step.toolCalls) {
+        const name = asText(call?.name || call?.key);
+        if (name && !current.toolNames.includes(name)) current.toolNames.push(name);
+      }
+    }
+  }
+  for (const t of turns) {
+    t.hasDshOffload = t.toolNames.some((name) =>
+      DSH_OFFLOAD_TOOL_HINTS.some((hint) => name.includes(hint)),
+    );
   }
   return turns;
 }

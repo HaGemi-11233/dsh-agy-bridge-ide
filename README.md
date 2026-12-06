@@ -23,7 +23,7 @@ Agent 有时会陷入“越改越错”的泥潭：对着同一个文件反复�
 ### 3. 切去外部终端省了钱，却丢了 IDE 最好用的体验
 很多人为了省额度干脆切到外部终端跑 CLI Agent，但代码改完之后看不到直观的红绿行内 Diff，也没法点一下文件直接跳到报错行，审查起来非常割裂。
 
-**现在怎么干**：左侧 Activity Bar 多出一个 **DSH Bridge** 侧栏，你可以直接在编辑器里查看和管理后台 DSH 会话。DSH 改完磁盘上的文件后，一键打开 VS Code / Antigravity 原生的 **Git 红绿 Diff** 逐行审查，在面板里单击即可跳到对应源码行，最后用编辑器顺手微调收尾。
+**现在怎么干**：左侧 Activity Bar 多出一个 **DSH Bridge** 侧栏，你可以直接在编辑器里查看和管理后台 DSH 会话。回放面板采用清爽阅读视图：顶栏明确标出「只读不计费」与「DSH 后台执行 · 免 Gemini 额度」归属，自动剥离系统信封壳、渲染助手回复 Markdown，并将同轮思考与工具调用折叠为带单轮 Token 增量的摘要条。DSH 改完磁盘上的文件后，一键打开 VS Code / Antigravity 原生的 **Git 红绿 Diff** 逐行审查，在面板里单击即可跳到对应源码行，最后用编辑器顺手微调收尾。
 
 ### 4. 对话聊长了既贵又跑偏，想重开怕丢背景，想复盘查不到账
 长对话越往后每轮重放的成本越高，准确率反而下降。手动重开新会话得自己重新交代上下文，让小模型总结又容易漏掉关键细节；事后想搞清楚“到底是哪一步把额度烧光的”，面对二进制会话文件也无从查起。
@@ -57,7 +57,7 @@ Agent 有时会陷入“越改越错”的泥潭：对着同一个文件反复�
 
 1. 打开 **Antigravity IDE**（或 VS Code），按 `Ctrl+Shift+X` 打开 **Extensions（扩展）** 侧栏；
 2. 点击扩展面板右上角的 `...`（Views and More Actions）→ 选择 **Install from VSIX...**；
-3. 选中本仓库根目录下的 `dsh-agy-bridge-ide-0.2.1.vsix`，等待右下角提示安装完成即可。
+3. 选中本仓库根目录下的 `dsh-agy-bridge-ide-0.2.2.vsix`，等待右下角提示安装完成即可。
 
 > 小技巧：也可以直接按 `Ctrl+Shift+P` 搜索 **`Extensions: Install from VSIX...`**，或者把 `.vsix` 文件直接拖进 Extensions 侧栏空白处。
 
@@ -68,17 +68,17 @@ Antigravity IDE 的命令行工具叫 `antigravity-ide`，不是 `code`。如果
 
 - **PowerShell**：
   ```powershell
-  & "$env:LOCALAPPDATA\Programs\Antigravity IDE\_\bin\antigravity-ide.cmd" --install-extension .\dsh-agy-bridge-ide-0.2.1.vsix
+  & "$env:LOCALAPPDATA\Programs\Antigravity IDE\_\bin\antigravity-ide.cmd" --install-extension .\dsh-agy-bridge-ide-0.2.2.vsix
   ```
 - **Git Bash**：
   ```bash
-  "/c/Users/$USERNAME/AppData/Local/Programs/Antigravity IDE/_/bin/antigravity-ide" --install-extension ./dsh-agy-bridge-ide-0.2.1.vsix
+  "/c/Users/$USERNAME/AppData/Local/Programs/Antigravity IDE/_/bin/antigravity-ide" --install-extension ./dsh-agy-bridge-ide-0.2.2.vsix
   ```
 
 **VS Code**  
 如果你用的是 VS Code 且已将 `code` 加入 `PATH`：
 ```bash
-code --install-extension dsh-agy-bridge-ide-0.2.1.vsix
+code --install-extension dsh-agy-bridge-ide-0.2.2.vsix
 ```
 （如果提示找不到 `code`，可在 VS Code 内按 `Ctrl+Shift+P` 运行 `Shell Command: Install 'code' command in PATH`，或直接使用上面的方式一。）
 
